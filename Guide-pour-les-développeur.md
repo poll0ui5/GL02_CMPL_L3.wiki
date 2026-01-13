@@ -1,6 +1,6 @@
 # Guide Developpeur - Maintenance et Evolution
 
-Ce document est destine aux developpeurs qui auront a maintenir et faire evoluer le code de l'Outil de Suivi d'Occupation des Salles.
+Guide pour les developpeurs qui maintiendront le code de l'Outil de Suivi d'Occupation des Salles.
 
 ---
 
@@ -8,80 +8,49 @@ Ce document est destine aux developpeurs qui auront a maintenir et faire evoluer
 
 1. [Architecture globale](#architecture-globale)
 2. [Description des modules](#description-des-modules)
-3. [Flux de donnees](#flux-de-donnees)
-4. [Conventions de code](#conventions-de-code)
-5. [Ajouter une nouvelle fonctionnalite](#ajouter-une-nouvelle-fonctionnalite)
-6. [Tests](#tests)
-7. [Pistes d'evolution a moyen terme](#pistes-devolution-a-moyen-terme)
-8. [Points d'attention](#points-dattention)
+3. [Conventions de code](#conventions-de-code)
+4. [Tests](#tests)
+5. [Pistes d'evolution](#pistes-devolution)
+6. [Points d'attention](#points-dattention)
 
 ---
 
 ## Architecture globale
 
-Le projet suit une architecture en couches separant clairement les responsabilites :
+Architecture en couches :
 
 ```
-+------------------+
-|    index.js      |  <-- Interface CLI (Caporal.js + Inquirer)
-+------------------+
-         |
-         v
-+------------------+
-| ScheduleService  |  <-- Logique metier (F1-F10)
-+------------------+
-         |
-         v
-+------------------+
-|   CruParser      |  <-- Parsing des fichiers CRU + export iCalendar
-+------------------+
-         |
-         v
-+------------------+
-|  Slot / SlotSet  |  <-- Modeles de donnees (Type Creneau)
-+------------------+
-         |
-         v
-+------------------+
-|    data/*.cru    |  <-- Fichiers sources (emplois du temps)
-+------------------+
+index.js           --> Interface CLI (Caporal.js + Inquirer)
+     |
+ScheduleService    --> Logique metier (F1-F10)
+     |
+CruParser          --> Parsing fichiers CRU + export iCalendar
+     |
+Slot / SlotSet     --> Modeles de donnees
+     |
+data/*.cru         --> Fichiers sources
 ```
 
-### Principes appliques
-
-- **Separation des responsabilites** : chaque module a un role unique
-- **Injection de dependances** : ScheduleService recoit le chemin des donnees
-- **Immutabilite partielle** : SlotSet retourne de nouvelles instances lors des filtres
+**Principes :** Separation des responsabilites, injection de dependances, immutabilite partielle.
 
 ---
 
 ## Description des modules
 
-### Slot.js - Modele de creneau
+### Slot.js
 
-Represente un creneau horaire unique avec les proprietes :
+Represente un creneau horaire :
 
-| Propriete | Type | Description |
-|-----------|------|-------------|
-| `courseCode` | string | Code du cours (ex: ME01, GL02) |
-| `lessonType` | string | Type de seance : CM, TD, TP |
-| `capacity` | number | Capacite de la salle |
-| `day` | string | Jour : L, MA, ME, J, V |
-| `startTime` | string | Heure debut (HH:MM) |
-| `endTime` | string | Heure fin (HH:MM) |
-| `room` | string | Code salle (4 caracteres) |
-| `subgroup` | string | Sous-groupe (ex: F1) |
-| `groupIndex` | number | Index du groupe |
+| Propriete | Description |
+|-----------|-------------|
+| `courseCode` | Code du cours (ME01, GL02) |
+| `lessonType` | CM, TD, TP |
+| `capacity` | Capacite de la salle |
+| `day` | L, MA, ME, J, V |
+| `startTime` / `endTime` | Heures (HH:MM) |
+| `room` | Code salle |
 
-**Methodes cles :**
-
-```javascript
-equalsSlot(anotherSlot)   // Egalite stricte de tous les champs
-overlapsSlot(anotherSlot) // Chevauchement (meme jour + salle + temps)
-compareSlot(anotherSlot)  // Tri chronologique (jour puis heure)
-getStartMinutes()         // Conversion heure -> minutes
-getEndMinutes()           // Conversion heure -> minutes
-```
+**Methodes :** `equalsSlot()`, `overlapsSlot()`, `compareSlot()`
 
 ### SlotSet.js - Ensemble de creneaux
 
