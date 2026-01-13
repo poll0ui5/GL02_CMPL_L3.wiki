@@ -52,218 +52,75 @@ Represente un creneau horaire :
 
 **Methodes :** `equalsSlot()`, `overlapsSlot()`, `compareSlot()`
 
-### SlotSet.js - Ensemble de creneaux
+### SlotSet.js
 
-Collection de `Slot` avec garantie d'unicite.
+Collection de Slot avec unicite. Methodes : `add()`, `remove()`, `filter()`, `toArray()`
 
-**Methodes :**
+### CruParser.js
 
-```javascript
-SlotSet.empty()           // Factory : nouvel ensemble vide
-add(slot)                 // Ajoute si non present
-remove(slot)              // Retire un creneau
-contains(slot)            // Test de presence
-filter(predicate)         // Filtre avec predicat
-sort()                    // Tri chronologique
-toArray()                 // Conversion en tableau
-```
+Parse les fichiers `.cru` et exporte en iCalendar (RFC 5545).
 
-### CruParser.js - Parseur de fichiers CRU
+**Format CRU :** `1,D1,P=24,H=ME 16:00-18:00,F1,S=S104//`
 
-Parse les fichiers `.cru` et genere des exports iCalendar.
+**Mapping :** C* -> CM, D* -> TD, T* -> TP
 
-**Fonctionnement du parsing :**
+### ScheduleService.js
 
-1. Lit ligne par ligne
-2. Detecte les en-tetes de cours (`+CODE`)
-3. Parse les lignes de creneaux avec regex
-4. Ignore les lignes invalides (header, footer, exemples)
+| Methode | Fonction |
+|---------|----------|
+| `searchRoomsByCourse()` | F1 - Salles par cours |
+| `getRoomCapacity()` | F2 - Capacite salle |
+| `getFreeSlotsForRoom()` | F3 - Creneaux libres |
+| `getAvailableRooms()` | F4 - Salles libres |
+| `generateICalendar()` | F5 - Export iCal |
+| `checkConflicts()` | F6 - Conflits |
+| `getRoomUsageStats()` | F7 - Statistiques |
+| `rankRoomsByCapacity()` | F8 - Classement |
 
-**Format d'une ligne CRU :**
-```
-1,D1,P=24,H=ME 16:00-18:00,F1,S=S104//
-```
+### index.js
 
-**Mapping des types :**
-- `C*` -> CM (Cours Magistral)
-- `D*` -> TD (Travaux Diriges)
-- `T*` -> TP (Travaux Pratiques)
-
-**Export iCalendar :**
-- Conforme RFC 5545
-- Genere VEVENT pour chaque occurrence
-- Gere la repetition sur une periode donnee
-
-### ScheduleService.js - Service metier
-
-Implemente toutes les fonctionnalites F1 a F10.
-
-| Methode | Fonction | Retour |
-|---------|----------|--------|
-| `getAllSlots()` | Charge tous les fichiers CRU | SlotSet |
-| `searchRoomsByCourse(code)` | F1 - Salles par cours | [{room, capacity}] |
-| `getRoomCapacity(room)` | F2 - Capacite d'une salle | number |
-| `getFreeSlotsForRoom(room)` | F3 - Creneaux libres | {jour: [{start, end}]} |
-| `getAvailableRooms(start, end, day)` | F4 - Salles libres | string[] |
-| `generateICalendar(options)` | F5 - Export iCal | string |
-| `checkConflicts()` | F6 - Verification conflits | [{room, day, slot1, slot2}] |
-| `getRoomUsageStats()` | F7 - Statistiques | {perRoom, average} |
-| `rankRoomsByCapacity()` | F8 - Classement | [{capacity, roomsCount}] |
-| `generateCSV()` | Export CSV | string |
-| `findCommonFreeSlots(courses)` | F9 - Creneaux communs | string[] |
-| `findBackupRoom(room)` | F10 - Salle alternative | {original, candidates, context} |
-
-### index.js - Interface CLI
-
-Utilise **Caporal.js** pour les commandes et **Inquirer** pour le mode interactif.
-
-**Structure :**
-- Definition des commandes CLI
-- Mode interactif avec menu
-- Gestion des erreurs et affichage colore
-
----
-
-## Flux de donnees
-
-```
-Fichiers CRU (data/**/edt.cru)
-        |
-        v
-[CruParser.parse()]
-        |
-        v
-     SlotSet
-        |
-        v
-[ScheduleService.*()]
-        |
-        v
-   Resultat JSON
-        |
-        v
-[index.js - affichage]
-        |
-        v
-    Terminal
-```
+Interface CLI avec Caporal.js et menu interactif Inquirer.
 
 ---
 
 ## Conventions de code
 
-### Nommage
-
-- **Classes** : PascalCase (`ScheduleService`, `SlotSet`)
-- **Methodes** : camelCase (`getRoomCapacity`, `overlapsSlot`)
-- **Constantes** : UPPER_SNAKE_CASE (`DAY_CODES`, `OPEN_MINUTES`)
-- **Fichiers** : PascalCase pour les classes, lowercase pour les utilitaires
-
-### Format des donnees
-
-- **Heures** : toujours `HH:MM` (ex: `08:00`, `14:30`)
-- **Jours** : codes courts `L`, `MA`, `ME`, `J`, `V`
-- **Dates** : format ISO `AAAA-MM-JJ`
-
-### Gestion des erreurs
-
-- Lancer des `Error` avec messages explicites en francais
-- Valider les entrees dans les methodes publiques
-- Logger les erreurs de parsing en mode debug
+- **Classes** : PascalCase (`ScheduleService`)
+- **Methodes** : camelCase (`getRoomCapacity`)
+- **Constantes** : UPPER_SNAKE_CASE (`DAY_CODES`)
+- **Heures** : `HH:MM` / **Jours** : `L`, `MA`, `ME`, `J`, `V` / **Dates** : `AAAA-MM-JJ`
 
 ---
 
+## Tests
 
+Lancer : `npm test`
 
-## Pistes d'evolution a moyen terme
+Fichiers dans `spec/` : `parser_syntactic_spec.js`, `parser_semantic_spec.js`
+
+---
+
+## Pistes d'evolution
 
 ### 1. Base de donnees
-
-**Probleme actuel** : Les donnees sont relues a chaque requete depuis les fichiers CRU.
-
-**Solution proposee** :
-- Integrer SQLite ou une base NoSQL (ex: NeDB)
-- Indexer par salle, cours, jour pour des requetes rapides
-- Ajouter une commande `sync` pour recharger les fichiers
-
-**Fichiers impactes** : `ScheduleService.js`, nouveau `Database.js`
+Integrer SQLite pour eviter de relire les fichiers a chaque requete.
 
 ### 2. API REST
-
-**Objectif** : Permettre l'integration avec d'autres applications.
-
-**Technologies suggerees** :
-- Express.js ou Fastify
-- Endpoints RESTful pour chaque fonction F1-F10
-
-**Structure proposee** :
+Exposer les fonctions via Express.js :
 ```
-GET /api/rooms/:course          # F1
-GET /api/rooms/:room/capacity   # F2
-GET /api/rooms/:room/free       # F3
-GET /api/rooms/available        # F4
-POST /api/export/icalendar      # F5
-GET /api/conflicts              # F6
-GET /api/stats                  # F7
-GET /api/rooms/ranked           # F8
+GET /api/rooms/:course
+GET /api/rooms/:room/capacity
+GET /api/conflicts
 ```
 
 ### 3. Interface Web
+Dashboard avec React/Vue.js + FullCalendar.
 
-**Objectif** : Dashboard visuel pour les utilisateurs non-techniques.
+### 4. Import multi-format
+Supporter CSV, Excel, Google Calendar.
 
-**Stack suggere** :
-- Frontend : React ou Vue.js
-- Visualisation : Chart.js ou D3.js pour les graphiques d'occupation
-- Calendrier : FullCalendar pour afficher les creneaux
-
-### 4. Notifications et alertes
-
-**Cas d'usage** :
-- Alerte quand une salle devient surchargee
-- Notification de conflit detecte
-- Rappel avant un cours
-
-**Implementation** :
-- Cron job pour verification periodique
-- Integration email ou Slack
-
-### 5. Import multi-format
-
-**Formats a supporter** :
-- CSV personnalise
-- Excel (.xlsx)
-- Google Calendar API
-- Microsoft Graph API (Outlook)
-
-**Approche** :
-- Creer une interface `DataImporter`
-- Implementer un adaptateur par format
-
-### 6. Gestion des reservations
-
-**Objectif** : Permettre la reservation de salles en temps reel.
-
-**Fonctionnalites** :
-- Authentification utilisateur
-- Reservation avec validation
-- Historique des reservations
-- Annulation et modification
-
-### 7. Optimisation des performances
-
-**Ameliorations possibles** :
-- Cache en memoire pour les requetes frequentes
-- Lazy loading des fichiers CRU
-- Pagination des resultats volumineux
-
-### 8. Internationalisation (i18n)
-
-**Objectif** : Support multilingue (francais, anglais).
-
-**Implementation** :
-- Fichiers de traduction JSON
-- Bibliotheque i18n-js ou similaire
+### 5. Gestion des reservations
+Reservation de salles avec authentification.
 
 ---
 
@@ -271,40 +128,25 @@ GET /api/rooms/ranked           # F8
 
 ### Regex du parseur
 
-La regex de parsing dans `CruParser.js` est stricte :
+Si le format CRU evolue, adapter la regex dans `CruParser.js`.
 
-```javascript
-/^(\d+)\s*,\s*([A-Za-z]+\d+)\s*,\s*P=\s*(\d{1,3})\s*,\s*H=\s*(L|MA|ME|J|V)\s+(\d{1,2}:\d{2})-(\d{1,2}:\d{2})\s*,\s*([A-Za-z]\d)\s*,\s*S=\s*([A-Za-z0-9]{4})\/\/\s*$/
-```
-
-Si le format CRU evolue, cette regex devra etre adaptee.
-
-### Constantes temporelles
+### Constantes en dur
 
 ```javascript
 const OPEN_MINUTES = 8 * 60;   // 08:00
 const CLOSE_MINUTES = 20 * 60; // 20:00
-const TOTAL_AVAILABLE_HOURS = 60; // 12h x 5 jours
 ```
 
-Ces valeurs sont codees en dur. Envisager de les rendre configurables.
+### Dependances principales
 
-### Gestion des erreurs
-
-Les erreurs sont lancees avec des messages en francais. Pour l'i18n future, centraliser les messages dans un fichier dedie.
-
-### Dependances critiques
-
-| Package | Usage | Attention |
-|---------|-------|-----------|
-| `@caporal/core` | CLI | Version 3.x requise |
-| `inquirer` | Menu interactif | API asynchrone |
-| `colors` | Affichage colore | Modifie String.prototype |
-| `vega` / `vega-lite` | Graphiques | Poids important |
+| Package | Usage |
+|---------|-------|
+| `@caporal/core` | CLI |
+| `inquirer` | Menu interactif |
+| `colors` | Affichage colore |
 
 ---
 
 ## Contact
 
-Pour toute question technique, ouvrir une issue sur le repository :
-https://github.com/poll0ui5/GL02_CMPL_L3/issues
+Issues : https://github.com/poll0ui5/GL02_CMPL_L3/issues
