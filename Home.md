@@ -24,6 +24,7 @@ Ce guide détaille l'installation, la configuration et l'utilisation de l'outil 
 2. Installez les dépendances via le terminal :
    ```bash
    npm install
+   ```
 
 ## 2. Mode d'emploi
 
@@ -34,6 +35,7 @@ Pour lancer le menu interactif, exécutez simplement la commande suivante sans a
 
 ```bash
 node index.js
+```
 
 ## 3. Référence des Commandes
 
@@ -64,3 +66,4 @@ Génère un fichier `.ics` contenant l'emploi du temps des cours sélectionnés.
 **Commande :**
 ```bash
 node index.js generate-icalendar --courses <LISTE> --start <AAAA-MM-JJ> --end <AAAA-MM-JJ> --output <FICHIER>
+```
