@@ -1,10 +1,10 @@
-# 📖 Guide de Démarrage Utilisateur
+# Guide de Démarrage Utilisateur
 
 Bienvenue dans l'**Outil de Suivi d'Occupation des Salles** ! Ce guide vous accompagnera pas à pas pour utiliser les principales fonctionnalités du logiciel.
 
 ---
 
-## 🚀 Prérequis
+## Prérequis
 
 Avant de commencer, assurez-vous d'avoir :
 - **Node.js** installé sur votre machine
@@ -18,7 +18,7 @@ npm install
 
 ---
 
-## 🎯 Deux modes d'utilisation
+## Deux modes d'utilisation
 
 Le logiciel offre **deux façons** d'interagir :
 
@@ -59,9 +59,9 @@ node index.js --help
 
 ---
 
-## 📚 Fonctionnalités Principales
+## Fonctionnalités Principales
 
-### 🔍 F1 – Rechercher des salles par cours
+### F1 – Rechercher des salles par cours
 
 **Objectif** : Trouver dans quelle(s) salle(s) se déroule un cours donné.
 
@@ -79,7 +79,7 @@ B201 - 45 lieux
 
 ---
 
-### 🏢 F2 – Vérifier la capacité d'une salle
+### F2 – Vérifier la capacité d'une salle
 
 **Objectif** : Connaître le nombre de places disponibles dans une salle.
 
@@ -95,7 +95,7 @@ Salle S101 a une capacité de 35 places
 
 ---
 
-### 📅 F3 – Voir les créneaux libres d'une salle
+### F3 – Voir les créneaux libres d'une salle
 
 **Objectif** : Visualiser la disponibilité d'une salle sur la semaine.
 
@@ -119,7 +119,7 @@ La frise visuelle permet de voir rapidement les plages occupées (rouge) et libr
 
 ---
 
-### 🆓 F4 – Trouver des salles libres pour un créneau
+### F4 – Trouver des salles libres pour un créneau
 
 **Objectif** : Trouver toutes les salles disponibles à un moment précis.
 
@@ -143,7 +143,7 @@ Salle C302
 
 ---
 
-### 📤 F5 – Exporter un emploi du temps en iCalendar
+### F5 – Exporter un emploi du temps en iCalendar
 
 **Objectif** : Générer un fichier `.ics` importable dans Google Calendar, Outlook, etc.
 
@@ -164,7 +164,7 @@ node index.js generate-icalendar --courses ME01,GL02 --start 2025-01-06 --end 20
 
 ---
 
-### ⚠️ F6 – Vérifier les conflits de planning
+### F6 – Vérifier les conflits de planning
 
 **Objectif** : Détecter les chevauchements de créneaux dans une même salle.
 
@@ -175,17 +175,17 @@ node index.js check-conflicts
 
 **Exemple de résultat** :
 ```
-✅ Données valides, aucune collision détectée
+Données valides, aucune collision détectée
 ```
 
 Ou en cas de conflit :
 ```
-⚠️ Salle P104, ME 10:00-12:00 chevauche 11:00-13:00
+Salle P104, ME 10:00-12:00 chevauche 11:00-13:00
 ```
 
 ---
 
-### 📊 F7 – Statistiques d'occupation des salles
+### F7 – Statistiques d'occupation des salles
 
 **Objectif** : Obtenir le taux d'occupation de chaque salle.
 
@@ -206,7 +206,7 @@ Taux d'occupation moyen: 48.43%
 
 ---
 
-### 🏆 F8 – Classement des salles par capacité
+### F8 – Classement des salles par capacité
 
 **Objectif** : Voir la répartition des salles selon leur capacité.
 
@@ -226,9 +226,9 @@ Classement des salles par capacité...
 
 ---
 
-## 🛠️ Fonctionnalités Avancées
+## Fonctionnalités Avancées
 
-### 📋 Export CSV
+### Export CSV
 
 **Objectif** : Exporter toutes les données en format tableur.
 
@@ -239,7 +239,7 @@ node index.js export-csv --output export_edt.csv
 
 ---
 
-### 🤝 Trouver un créneau commun (Find Meeting)
+### Trouver un créneau commun (Find Meeting)
 
 **Objectif** : Trouver des créneaux où plusieurs groupes de cours sont libres.
 
@@ -250,7 +250,7 @@ node index.js find-meeting GL02,SY02
 
 ---
 
-### 🚨 Salle de remplacement (Backup Room)
+### Salle de remplacement (Backup Room)
 
 **Objectif** : Trouver rapidement une salle alternative si une salle devient indisponible.
 
@@ -263,14 +263,14 @@ node index.js backup-room P104
 ```
 Contexte : ME 10:00-12:00
 3 alternatives trouvées :
-🏆 Salle B201 (45 places)
-👉 Salle C302 (40 places)
-👉 Salle D101 (35 places)
+Salle B201 (45 places)
+Salle C302 (40 places)
+Salle D101 (35 places)
 ```
 
 ---
 
-## 💡 Conseils d'utilisation
+## Conseils d'utilisation
 
 1. **Utilisez le mode interactif** si vous débutez – il vous guide étape par étape
 2. **Les jours s'écrivent** : `L` (Lundi), `MA` (Mardi), `ME` (Mercredi), `J` (Jeudi), `V` (Vendredi)
@@ -280,7 +280,7 @@ Contexte : ME 10:00-12:00
 
 ---
 
-## ❓ Aide rapide
+## Aide rapide
 
 ```bash
 # Afficher toutes les commandes disponibles
@@ -292,7 +292,7 @@ node index.js search-rooms --help
 
 ---
 
-## 🧪 Vérifier l'installation
+## Vérifier l'installation
 
 Pour s'assurer que tout fonctionne :
 
@@ -307,4 +307,4 @@ Résultat attendu :
 
 ---
 
-**Bon travail avec l'Outil de Suivi d'Occupation des Salles !** 🎓
+**Bon travail avec l'Outil de Suivi d'Occupation des Salles !**
