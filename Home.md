@@ -1,69 +1,310 @@
-## 📖 Guide Utilisateur - Suivi d’Occupation des Salles
+# 📖 Guide de Démarrage Utilisateur
 
-Ce guide détaille l'installation, la configuration et l'utilisation de l'outil de gestion des emplois du temps (GL02).
-
-## 📑 Sommaire
-- [1. Installation et Configuration](#1-installation-et-configuration)
-- [2. Mode d'emploi](#2-mode-demploi)
-- [3. Référence des Commandes](#3-référence-des-commandes)
-  - [Consultation (F1-F4)](#consultation-f1-f4)
-  - [Export et Planification (F5, F9, F10)](#export-et-planification-f5-f9-f10)
-  - [Administration et Analyse (F6-F8)](#administration-et-analyse-f6-f8)
-- [4. FAQ et Dépannage](#4-faq-et-dépannage)
+Bienvenue dans l'**Outil de Suivi d'Occupation des Salles** ! Ce guide vous accompagnera pas à pas pour utiliser les principales fonctionnalités du logiciel.
 
 ---
 
-## 1. Installation et Configuration
+## 🚀 Prérequis
 
-### Prérequis
-* **Node.js** (v14+ recommandé)
-* **npm** (généralement inclus avec Node.js)
+Avant de commencer, assurez-vous d'avoir :
+- **Node.js** installé sur votre machine
+- Les dépendances du projet installées
 
-### Initialisation
-1. Clonez le dépôt sur votre machine.
-2. Installez les dépendances via le terminal :
-   ```bash
-   npm install
-   ```
+### Installation des dépendances
 
-## 2. Mode d'emploi
+```bash
+npm install
+```
 
-Il existe deux manières d'interagir avec l'application : via un menu visuel (recommandé pour les débutants) ou via des commandes directes dans le terminal (pour une utilisation rapide).
+---
 
-### Interface Interactive
-Pour lancer le menu interactif, exécutez simplement la commande suivante sans arguments :
+## 🎯 Deux modes d'utilisation
+
+Le logiciel offre **deux façons** d'interagir :
+
+### 1. Mode Interactif (Menu)
+
+Lancez simplement :
 
 ```bash
 node index.js
 ```
 
-## 3. Référence des Commandes
+Un menu interactif s'affiche, vous guidant à travers les options disponibles :
 
-Cette section détaille l'ensemble des commandes disponibles dans l'interface CLI.
+```
+MENU PRINCIPAL - Que souhaitez-vous faire ?
+  (F1) Rechercher des salles par cours
+  (F2) Vérifier la capacité d'une salle
+  (F3) Voir les créneaux libres d'une salle
+  (F4) Trouver des salles libres (créneau)
+  (F5) Exporter en iCalendar (.ics)
+  (F6) Vérifier les conflits
+  (F7) Statistiques d'occupation
+  (F8) Classement des salles par capacité
+  (CSV) Exporter les données en CSV
+  ──────────────
+  Quitter
+```
 
-### Consultation (F1-F4)
+Utilisez les flèches ↑↓ pour naviguer et Entrée pour sélectionner.
 
-Ces commandes permettent d'interroger la base de données pour obtenir des informations ponctuelles sur les cours et les salles.
+### 2. Mode Ligne de Commande
 
-| Fonction | Commande | Description | Exemple |
-| :--- | :--- | :--- | :--- |
-| **F1** | `search-rooms` | Recherche les salles où se déroule un cours spécifique. | `node index.js search-rooms ME01` |
-| **F2** | `room-capacity` | Affiche la capacité maximale d'une salle (nombre de places). | `node index.js room-capacity S101` |
-| **F3** | `free-slots` | Affiche une frise chronologique (ASCII) des créneaux libres d'une salle pour la semaine. | `node index.js free-slots P104` |
-| **F4** | `available-rooms` | Liste toutes les salles disponibles pour un créneau horaire et un jour donnés. | `node index.js available-rooms 14:00 16:00 L` |
+Pour un usage plus direct, utilisez les commandes CLI :
 
-> **Format des jours (F4)** : Utilisez les abréviations `L` (Lundi), `MA` (Mardi), `ME` (Mercredi), `J` (Jeudi), `V` (Vendredi).
+```bash
+node index.js --help
+```
 
 ---
 
-### Export et Planification (F5, F9, F10)
+## 📚 Fonctionnalités Principales
 
-Ces outils avancés aident à l'organisation personnelle et à la gestion des imprévus.
+### 🔍 F1 – Rechercher des salles par cours
 
-#### 📅 Export iCalendar (F5)
-Génère un fichier `.ics` contenant l'emploi du temps des cours sélectionnés. Ce fichier est compatible avec la majorité des agendas numériques (Outlook, Google, Apple).
+**Objectif** : Trouver dans quelle(s) salle(s) se déroule un cours donné.
 
-**Commande :**
+**Commande** :
 ```bash
-node index.js generate-icalendar --courses <LISTE> --start <AAAA-MM-JJ> --end <AAAA-MM-JJ> --output <FICHIER>
+node index.js search-rooms ME01
 ```
+
+**Exemple de résultat** :
+```
+Salles pour le cours "ME01":
+P104 - 30 lieux
+B201 - 45 lieux
+```
+
+---
+
+### 🏢 F2 – Vérifier la capacité d'une salle
+
+**Objectif** : Connaître le nombre de places disponibles dans une salle.
+
+**Commande** :
+```bash
+node index.js room-capacity S101
+```
+
+**Exemple de résultat** :
+```
+Salle S101 a une capacité de 35 places
+```
+
+---
+
+### 📅 F3 – Voir les créneaux libres d'une salle
+
+**Objectif** : Visualiser la disponibilité d'une salle sur la semaine.
+
+**Commande** :
+```bash
+node index.js free-slots S101
+```
+
+**Exemple de résultat** :
+```
+Légende : [====] Occupé / [....] Libre
+
+L  : 08h [====....====....========....] 20h  10:00-12:00, 14:00-16:00
+MA : 08h [........========............] 20h  08:00-10:00, 14:00-20:00
+ME : 08h [........................====] 20h  08:00-18:00
+J  : 08h [====....================....] 20h  10:00-12:00, 18:00-20:00
+V  : 08h [............................] 20h  08:00-20:00
+```
+
+La frise visuelle permet de voir rapidement les plages occupées (rouge) et libres (vert).
+
+---
+
+### 🆓 F4 – Trouver des salles libres pour un créneau
+
+**Objectif** : Trouver toutes les salles disponibles à un moment précis.
+
+**Commande** :
+```bash
+node index.js available-rooms 14:00 16:00 ME
+```
+
+**Paramètres** :
+- `14:00` : Heure de début
+- `16:00` : Heure de fin
+- `ME` : Jour (L=Lundi, MA=Mardi, ME=Mercredi, J=Jeudi, V=Vendredi)
+
+**Exemple de résultat** :
+```
+Toutes les salles disponibles de 14:00 à 16:00 le jour : ME
+Salle P104
+Salle B201
+Salle C302
+```
+
+---
+
+### 📤 F5 – Exporter un emploi du temps en iCalendar
+
+**Objectif** : Générer un fichier `.ics` importable dans Google Calendar, Outlook, etc.
+
+**Commande** :
+```bash
+node index.js generate-icalendar --courses ME01,GL02 --start 2025-01-06 --end 2025-02-01 --output mon_agenda.ics
+```
+
+**Options** :
+| Option | Description | Exemple |
+|--------|-------------|---------|
+| `--courses` | Codes des cours (virgule) | `ME01,GL02,SY02` |
+| `--start` | Date de début | `2025-01-06` |
+| `--end` | Date de fin | `2025-02-01` |
+| `--output` | Fichier de sortie | `agenda.ics` |
+
+**Résultat** : Un fichier `mon_agenda.ics` prêt à être importé.
+
+---
+
+### ⚠️ F6 – Vérifier les conflits de planning
+
+**Objectif** : Détecter les chevauchements de créneaux dans une même salle.
+
+**Commande** :
+```bash
+node index.js check-conflicts
+```
+
+**Exemple de résultat** :
+```
+✅ Données valides, aucune collision détectée
+```
+
+Ou en cas de conflit :
+```
+⚠️ Salle P104, ME 10:00-12:00 chevauche 11:00-13:00
+```
+
+---
+
+### 📊 F7 – Statistiques d'occupation des salles
+
+**Objectif** : Obtenir le taux d'occupation de chaque salle.
+
+**Commande** :
+```bash
+node index.js room-usage-stats
+```
+
+**Exemple de résultat** :
+```
+Statistiques sur l'occupation des salles
+P104: 45.00% occupé
+B201: 32.50% occupé
+C302: 67.80% occupé
+
+Taux d'occupation moyen: 48.43%
+```
+
+---
+
+### 🏆 F8 – Classement des salles par capacité
+
+**Objectif** : Voir la répartition des salles selon leur capacité.
+
+**Commande** :
+```bash
+node index.js rank-rooms
+```
+
+**Exemple de résultat** :
+```
+Classement des salles par capacité...
+50 places: 3 salle(s)
+40 places: 5 salle(s)
+30 places: 8 salle(s)
+25 places: 2 salle(s)
+```
+
+---
+
+## 🛠️ Fonctionnalités Avancées
+
+### 📋 Export CSV
+
+**Objectif** : Exporter toutes les données en format tableur.
+
+**Commande** :
+```bash
+node index.js export-csv --output export_edt.csv
+```
+
+---
+
+### 🤝 Trouver un créneau commun (Find Meeting)
+
+**Objectif** : Trouver des créneaux où plusieurs groupes de cours sont libres.
+
+**Commande** :
+```bash
+node index.js find-meeting GL02,SY02
+```
+
+---
+
+### 🚨 Salle de remplacement (Backup Room)
+
+**Objectif** : Trouver rapidement une salle alternative si une salle devient indisponible.
+
+**Commande** :
+```bash
+node index.js backup-room P104
+```
+
+**Exemple de résultat** :
+```
+Contexte : ME 10:00-12:00
+3 alternatives trouvées :
+🏆 Salle B201 (45 places)
+👉 Salle C302 (40 places)
+👉 Salle D101 (35 places)
+```
+
+---
+
+## 💡 Conseils d'utilisation
+
+1. **Utilisez le mode interactif** si vous débutez – il vous guide étape par étape
+2. **Les jours s'écrivent** : `L` (Lundi), `MA` (Mardi), `ME` (Mercredi), `J` (Jeudi), `V` (Vendredi)
+3. **Format des heures** : Toujours `HH:MM` (ex: `08:00`, `14:30`)
+4. **Format des dates** : Toujours `AAAA-MM-JJ` (ex: `2025-01-15`)
+5. **Codes cours** : Utilisez les codes exacts tels qu'ils apparaissent dans les fichiers CRU
+
+---
+
+## ❓ Aide rapide
+
+```bash
+# Afficher toutes les commandes disponibles
+node index.js --help
+
+# Afficher l'aide d'une commande spécifique
+node index.js search-rooms --help
+```
+
+---
+
+## 🧪 Vérifier l'installation
+
+Pour s'assurer que tout fonctionne :
+
+```bash
+npm test
+```
+
+Résultat attendu :
+```
+12 specs, 0 failures
+```
+
+---
+
+**Bon travail avec l'Outil de Suivi d'Occupation des Salles !** 🎓
