@@ -76,6 +76,7 @@ Parse les fichiers `.cru` et exporte en iCalendar (RFC 5545).
 | `checkConflicts()` | F6 - Conflits |
 | `getRoomUsageStats()` | F7 - Statistiques |
 | `rankRoomsByCapacity()` | F8 - Classement |
+| `generateCSV` | CSV - Export CSV|
 
 ### index.js
 
