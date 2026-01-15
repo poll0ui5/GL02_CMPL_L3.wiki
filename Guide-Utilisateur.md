@@ -276,7 +276,8 @@ Salle D101 (35 places)
 2. **Les jours s'écrivent** : `L` (Lundi), `MA` (Mardi), `ME` (Mercredi), `J` (Jeudi), `V` (Vendredi)
 3. **Format des heures** : Toujours `HH:MM` (ex: `08:00`, `14:30`)
 4. **Format des dates** : Toujours `AAAA-MM-JJ` (ex: `2025-01-15`)
-5. **Codes cours** : Utilisez les codes exacts tels qu'ils apparaissent dans les fichiers CRU
+5. **Codes cours** : Une liste de cours est proposée - il vous suffit d'en sélectionner un dans la liste
+6. **Codes salles** : Une liste de salles est proposée - il vous suffit d'en sélectionner une dans la liste
 
 ---
 
